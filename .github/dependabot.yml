@@ -1,6 +1,6 @@
 version: 2
 updates:
-  - package-ecozystem: "npm"
+  - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -9,7 +9,7 @@ updates:
         patterns:
           - "*"
 
-  - package-ecozystem: "github-actions"
+  - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
