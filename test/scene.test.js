@@ -9,7 +9,7 @@ import { HANDLE_TURN, LAYOUTS, panelMargins } from '../src/scene/kitchen.js';
 import { COOK_RADIUS, FLAT, RIM_HEIGHT, RIM_RADIUS, buildPan, floorHeight } from '../src/scene/pan.js';
 import { CARTON, buildBottle, buildCarton } from '../src/scene/pantry.js';
 import { buildButter, buildMill, buildSaltDish, buildTowel } from '../src/scene/props.js';
-import { TOP, buildStove } from '../src/scene/stove.js';
+import { FOOTPRINT, KNOB, buildStove } from '../src/scene/stove.js';
 
 describe('the pan floor', () => {
   it('is level across the flat', () => {
@@ -42,6 +42,20 @@ describe('the kitchen', () => {
     }
   });
 
+  it('keeps the knob and every mark round it clear of the grate and on the top', () => {
+    const stove = buildStove(GFX).group;
+    stove.updateMatrixWorld(true);
+    const box = (name) => new GFX.Box3().setFromObject(stove.getObjectByName(name));
+    const grate = box('grate');
+    const marks = ['knob', ...[0, 1, 2, 3, 4, 5].map((k) => `knob-tick-${k}`)].map(box);
+    for (const m of marks) {
+      const clear = m.min.x > grate.max.x || m.max.x < grate.min.x || m.min.z > grate.max.z || m.max.z < grate.min.z;
+      assert.ok(clear, 'the grate runs over the knob');
+      assert.ok(m.min.x > FOOTPRINT.x0 + 0.42 && m.max.x < FOOTPRINT.x1 - 0.42 && m.min.z > FOOTPRINT.z0 + 0.42 && m.max.z < FOOTPRINT.z1 - 0.42, 'a mark runs into the trim');
+    }
+    assert.ok(Math.abs(KNOB.x) > 0 && KNOB.z > grate.max.z, 'the knob is not in front of the grate');
+  });
+
   it('has the bowl wider at the rim than at the floor', () => {
     assert.ok(bowlRadius(BOWL.depth) > bowlRadius(0));
     assert.ok(Math.abs(bowlRadius(BOWL.depth) - BOWL.rim) < 1e-9);
@@ -53,7 +67,7 @@ describe('the kitchen', () => {
       const box = (x, z, w, d) => ({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
       const stations = {
         board: box(layout.board.x, layout.board.z, BOARD.w, BOARD.d),
-        stove: box(layout.stove.x, layout.stove.z, TOP.w, TOP.d),
+        stove: { x0: layout.stove.x + FOOTPRINT.x0, x1: layout.stove.x + FOOTPRINT.x1, z0: layout.stove.z + FOOTPRINT.z0, z1: layout.stove.z + FOOTPRINT.z1 },
         bowl: box(layout.bowl.x, layout.bowl.z, (BOWL.rim + BOWL.wall) * 2, (BOWL.rim + BOWL.wall) * 2),
         carton: box(layout.carton.x, layout.carton.z, CARTON.columns * CARTON.pitch + 0.3, CARTON.rows * CARTON.pitch + 0.3),
         oil: box(layout.oil.x, layout.oil.z, 2.4, 2.4),
@@ -83,7 +97,7 @@ describe('the kitchen', () => {
         for (const other of layout.prep.slice(i + 1)) assert.ok(near(at, other) >= 2 * R, 'two ramekins overlap');
         assert.ok(near(at, layout.plate) > 5.2 + R, 'a ramekin is under the plate');
         assert.ok(clear(at, layout.board.x, layout.board.z, BOARD.w, BOARD.d), 'a ramekin is on the board');
-        assert.ok(clear(at, layout.stove.x, layout.stove.z, TOP.w, TOP.d), 'a ramekin is on the range');
+        assert.ok(clear(at, layout.stove.x, layout.stove.z + (FOOTPRINT.z0 + FOOTPRINT.z1) / 2, FOOTPRINT.x1 - FOOTPRINT.x0, FOOTPRINT.z1 - FOOTPRINT.z0), 'a ramekin is on the range');
         assert.ok(near(at, layout.grater) > R + 1.45, 'a ramekin is in the grater');
         assert.ok(at.z - R > layout.wall, 'a ramekin is in the wall');
       }

@@ -32,7 +32,8 @@ export const LAYOUTS = Object.freeze({
     bowl: { x: -3.1, z: -9.0 },
     carton: { x: -13.9, z: -9.0 },
     oil: { x: -8.45, z: -10.2 },
-    plate: { x: 1.5, z: 14.2 },
+    /** Out in front, clear of the range's knob strip and of the ramekins. */
+    plate: { x: 0, z: 17.5 },
     spatula: { x: -0.1, z: 6.6, yaw: Math.PI },
     towel: { x: -21.5, z: 4.5, yaw: 1.4 },
     mill: { x: 15.4, z: -10.6 },
@@ -65,7 +66,7 @@ export const LAYOUTS = Object.freeze({
     bowl: { x: 5.5, z: -15.2 },
     carton: { x: -5.1, z: -15.6 },
     oil: { x: 0.5, z: -16.6 },
-    plate: { x: 0, z: 27 },
+    plate: { x: 0, z: 29.5 },
     /** Beside the board, the blade up by it and the handle down past the range, clear of both. */
     spatula: { x: -9.2, z: -3.6, yaw: 0 },
     towel: { x: -15, z: 2, yaw: -0.1 },
