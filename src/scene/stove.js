@@ -1,6 +1,7 @@
 /**
  * The range: a black enamel top in a brushed brass trim, set into the
- * counter, one big burner under a cast iron grate, and the knob that runs it.
+ * counter, one big burner under a cast iron grate, and a strip along the
+ * front, clear of the grate, for the knob that runs it.
  *
  * The grate is what the pan stands on, so its height is the one number the
  * rest of the kitchen needs from here: `GRATE_TOP`.
@@ -9,9 +10,15 @@
 import { flameGeometry, flameMaterial } from './flame.js';
 import { brushed, halo } from './textures.js';
 
-/** The top, as it sits in the counter, and the steel trim round its edge. */
-export const TOP = Object.freeze({ w: 17, d: 16, y: 0.1 });
+/**
+ * The top, as it sits in the counter, and the steel trim round its edge:
+ * `d` deep round the burner, and `front` more along the front for the knob.
+ */
+export const TOP = Object.freeze({ w: 17, d: 16, front: 3.4, y: 0.1 });
 const TRIM = { width: 0.42, rise: 0.035 };
+
+/** What the range takes of the counter, round the middle of its burner. */
+export const FOOTPRINT = Object.freeze({ x0: -TOP.w / 2, x1: TOP.w / 2, z0: -TOP.d / 2, z1: TOP.d / 2 + TOP.front });
 
 /** Where the fingers of the grate come to, which is where the bottom of a pan sits. */
 export const GRATE_TOP = 1.25;
@@ -23,8 +30,12 @@ const FRAME = { half: 7.5, width: 0.5, height: 0.62 };
 /** The burner's ring of ports, which is where the flame comes out. */
 export const BURNER_RADIUS = 1.45;
 
-/** Where the knob stands on the top, at its front left corner. */
-export const KNOB = Object.freeze({ x: -(TOP.w / 2 - 1.6), z: TOP.d / 2 - 1.6 });
+/**
+ * Where the knob stands: on the strip along the front, toward the left —
+ * out past the grate's frame, so no bar of it crosses the knob or hides the
+ * marks round it, and clear of the pan's handle, which runs out to the right.
+ */
+export const KNOB = Object.freeze({ x: -(TOP.w / 2 - 2.2), z: TOP.d / 2 + TOP.front / 2 });
 
 /** The knob's sweep, off to full. */
 export const KNOB_SWEEP = Object.freeze({ off: Math.PI * 0.75, full: -Math.PI * 0.75 });
@@ -96,22 +107,29 @@ export function buildStove(GFX) {
     roughness: 0.3,
     metalness: 0.05,
   });
-  const top = new GFX.Mesh(new GFX.BoxGeometry(TOP.w, 0.5, TOP.d), porcelain);
+  const depth = TOP.d + TOP.front, middle = TOP.front / 2;
+  const top = new GFX.Mesh(new GFX.BoxGeometry(TOP.w, 0.5, depth), porcelain);
   top.name = 'range-top';
-  top.position.y = TOP.y - 0.25;
+  top.position.set(0, TOP.y - 0.25, middle);
   stove.add(top);
 
   for (const [w, d, x, z] of [
-    [TOP.w, TRIM.width, 0, -(TOP.d - TRIM.width) / 2],
-    [TOP.w, TRIM.width, 0, (TOP.d - TRIM.width) / 2],
-    [TRIM.width, TOP.d - 2 * TRIM.width, -(TOP.w - TRIM.width) / 2, 0],
-    [TRIM.width, TOP.d - 2 * TRIM.width, (TOP.w - TRIM.width) / 2, 0],
+    [TOP.w, TRIM.width, 0, middle - (depth - TRIM.width) / 2],
+    [TOP.w, TRIM.width, 0, middle + (depth - TRIM.width) / 2],
+    [TRIM.width, depth - 2 * TRIM.width, -(TOP.w - TRIM.width) / 2, middle],
+    [TRIM.width, depth - 2 * TRIM.width, (TOP.w - TRIM.width) / 2, middle],
   ]) {
     const trim = new GFX.Mesh(new GFX.BoxGeometry(w, 0.5 + TRIM.rise, d), steel);
     trim.name = 'range-trim';
     trim.position.set(x, TOP.y - 0.25 + TRIM.rise / 2, z);
     stove.add(trim);
   }
+
+  /** A thin line of the same brass between the grate and the knob's strip. */
+  const rule = new GFX.Mesh(new GFX.BoxGeometry(TOP.w - 2 * TRIM.width, 0.5 + TRIM.rise * 0.6, 0.12), steel);
+  rule.name = 'range-trim';
+  rule.position.set(0, TOP.y - 0.25 + TRIM.rise * 0.3, TOP.d / 2);
+  stove.add(rule);
 
   const bowl = new GFX.Mesh(new GFX.CylinderGeometry(3.2, 3.5, 0.06, 64), enamel);
   bowl.name = 'drip-bowl';
@@ -179,9 +197,9 @@ export function buildStove(GFX) {
   stove.add(glow);
 
   /**
-   * The knob, at the front left of the top, clear of the pan's handle — which
-   * runs out to the front right, and has to be grabbable all along it — a
-   * chrome skirt and a black grip with a pointer.
+   * The knob, on the strip at the front left, clear of the grate and of the
+   * pan's handle — which runs out to the front right, and has to be
+   * grabbable all along it — a chrome skirt and a black grip with a pointer.
    */
   const knob = new GFX.Group();
   knob.name = 'knob';
